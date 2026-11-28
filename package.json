@@ -1,0 +1,36 @@
+{
+  "name": "property-listing-backend",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/main.js",
+    "start:dev": "nest start --watch",
+    "db:seed": "node dist/seed.js",
+    "test:api": "node scripts/run-postman.cjs",
+    "db:setup": "node dist/db-setup.js"
+  },
+  "dependencies": {
+    "@nestjs/common": "^11",
+    "@nestjs/core": "^11",
+    "@nestjs/jwt": "^11",
+    "@nestjs/platform-express": "^11",
+    "@nestjs/throttler": "^6",
+    "@nestjs/typeorm": "^11",
+    "bcryptjs": "^3",
+    "class-transformer": "^0.5",
+    "class-validator": "^0.14",
+    "dotenv": "^17",
+    "google-auth-library": "^11.3.4",
+    "mysql2": "^3",
+    "reflect-metadata": "^0.2",
+    "rxjs": "^7",
+    "typeorm": "^0.3"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^11",
+    "@types/node": "^24",
+    "newman": "^6",
+    "typescript": "^5.9"
+  }
+}
