@@ -40,3 +40,8 @@ The API listens on `http://127.0.0.1:3000/api/v1`. The collection's full default
 - `src/entities.ts` maps MySQL tables, foreign keys, and column types.
 - `src/dto.ts` validates request bodies and query parameters.
 
+
+## Project documents
+
+- [Final Project Documentation (PDF)](submission/Final-Project-Documentation.pdf)
+- [Week 17 presentation (PowerPoint)](submission/Week-17-Presentation.pptx)
