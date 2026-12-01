@@ -1,4 +1,4 @@
-﻿# Azure Las Piñas Real Estate Listing and Inquiry System
+# Azure Project
 
 ITEC 116 backend prototype by Shaina May Yusores, BSIT 4A. Visitors browse listings and filter by bedroom count or search by name and location. Signed-in users submit inquiries. Assigned agents manage inquiries for their listings. Administrators maintain properties, categories, and agent records.
 
@@ -25,11 +25,10 @@ Create an empty MySQL schema named `property_listing` and a dedicated MySQL acco
 
 The API listens on `http://127.0.0.1:3000/api/v1`. The collection's full default run expects `GOOGLE_CLIENT_ID` to be blank. To enable optional Google Sign-In, configure your Google web client ID and send a Google ID token from a trusted client as JSON to `POST /api/v1/auth/google`. That route exchanges verified Google identity for the same application JWT. Enable HTTPS at a reverse proxy when deploying beyond loopback. The API stores image URLs, including URLs from external storage providers.
 
-## Test and present
+## Test the API
 
 - Run `npm.cmd run test:api` in a second terminal, or import the [Postman collection](submission/Property-API.postman_collection.json) into Postman, set local collection values for `adminEmail` and `adminPassword` using your ignored `.env`, and run the folders in order. Keep the password and generated tokens local.
 - Use folders 01 through 03 to prepare fixtures, followed by folder 04 for the property CRUD demo. The full run also keeps a separate synthetic listing and inquiry for the database walkthrough.
-- See the [recording guide](submission/Demo-Guide.md) for the required video order and source files to open.
 
 ## Source layout
 
