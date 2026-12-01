@@ -1,6 +1,6 @@
 # Azure Project
 
-ITEC 116 backend prototype by Shaina May Yusores, BSIT 4A. Visitors browse listings and filter by bedroom count or search by name and location. Signed-in users submit inquiries. Assigned agents manage inquiries for their listings. Administrators maintain properties, categories, and agent records.
+ITEC 116 backend prototype by Shaina May Yusores, BSIT 4A. Visitors browse listings and filter by bedroom count or search by name and location. Seekers submit inquiries. Administrators manage properties, categories, agent contact records, and inquiries. An agent record links to a seeker account and grants no extra access.
 
 The API uses NestJS 11, TypeORM 0.3, MySQL 8.4, bcrypt, and JWT. The Postman collection runs in Postman or through Newman.
 
@@ -27,14 +27,14 @@ The API listens on `http://127.0.0.1:3000/api/v1`. The collection's full default
 
 ## Test the API
 
-- Run `npm.cmd run test:api` in a second terminal, or import the [Postman collection](submission/Property-API.postman_collection.json) into Postman, set local collection values for `adminEmail` and `adminPassword` using your ignored `.env`, and run the folders in order. Keep the password and generated tokens local.
-- Use folders 01 through 03 to prepare fixtures, followed by folder 04 for the property CRUD demo. The full run also keeps a separate synthetic listing and inquiry for the database walkthrough.
+- Run `npm.cmd run test:api` in a second terminal, or import the [Postman collection](submission/Property-API.postman_collection.json) into Postman, set local collection values for `adminEmail` and `adminPassword` using your ignored `.env`, and run Admin before Seeker. Keep the password and generated tokens local.
 
 ## Source layout
 
 - `src/app.module.ts` wires the application and Nest feature modules.
 - `src/auth.ts` handles registration, login, token issuance, and route authorization.
-- `src/resources.controller.ts` defines the HTTP routes.
-- `src/resources.service.ts` handles ownership checks, business rules, and repository operations.
+- `src/admin` contains Admin-only routes for property, category, agent contact, and inquiry management.
+- `src/seeker` contains public browsing routes, authenticated profile routes, and seeker-only inquiry submission.
+- `src/resources.service.ts` handles business rules and repository operations.
 - `src/entities.ts` maps MySQL tables, foreign keys, and column types.
 - `src/dto.ts` validates request bodies and query parameters.

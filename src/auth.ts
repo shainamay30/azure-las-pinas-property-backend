@@ -15,8 +15,14 @@ export const CurrentUser = createParamDecorator((_data: unknown, context: Execut
   context.switchToHttp().getRequest<{ user: User }>().user,
 );
 
-export function publicUser({ userId, email, fullName, userRole }: User) {
-  return { userId, email, fullName, userRole };
+export function accountRole(user: User): Role.Admin | Role.Seeker {
+  // Existing databases may still contain Agent accounts. They have seeker access.
+  return user.userRole === Role.Admin ? Role.Admin : Role.Seeker;
+}
+
+export function publicUser(user: User) {
+  const { userId, email, fullName } = user;
+  return { userId, email, fullName, userRole: accountRole(user) };
 }
 
 export async function passwordHash(password: string) {
@@ -82,7 +88,7 @@ export class AuthService {
 
   private async issueToken(user: User) {
     return {
-      accessToken: await this.jwt.signAsync({ sub: user.userId, role: user.userRole }),
+      accessToken: await this.jwt.signAsync({ sub: user.userId, role: accountRole(user) }),
       tokenType: 'Bearer', expiresIn: 3600, user: publicUser(user),
     };
   }
@@ -111,7 +117,7 @@ export class AccessGuard implements CanActivate {
     const user = await this.users.findOneBy({ userId: payload.sub });
     if (!user) throw new UnauthorizedException('Account is unavailable.');
     const roles = this.reflector.getAllAndOverride<Role[]>('roles', targets);
-    if (roles && !roles.includes(user.userRole)) throw new ForbiddenException('Role cannot access this resource.');
+    if (roles && !roles.includes(accountRole(user))) throw new ForbiddenException('Role cannot access this resource.');
     request.user = user;
     return true;
   }
@@ -130,4 +136,3 @@ export class AuthController {
   @Public() @Post('auth/google') @HttpCode(200) @Throttle({ default: { limit: 10, ttl: 60000 } })
   googleLogin(@Body() dto: GoogleLoginDto) { return this.auth.googleLogin(dto); }
 }
-

@@ -1,7 +1,7 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, FindOptionsWhere, Repository } from 'typeorm';
-import { publicUser } from './auth';
+import { accountRole, publicUser } from './auth';
 import { AgentDto, AgentPatchDto, InquiryDto, InquiryPatchDto, InquiryQueryDto, PageDto, ProfileDto, PropertyDto, PropertyPatchDto, PropertyQueryDto, TypeDto, TypePatchDto } from './dto';
 import { Agent, Inquiry, Property, PropertyType, Role, User } from './entities';
 
@@ -97,10 +97,8 @@ export class AgentService {
     return this.database.transaction(async manager => {
       const user = await manager.findOne(User, { where: { userId: dto.userId }, lock: { mode: 'pessimistic_write' } });
       if (!user) throw new BadRequestException('Agent must reference an existing user.');
-      if (user.userRole !== Role.Seeker) throw new ConflictException('Only a seeker can be promoted to agent.');
-      const agent = await manager.save(Agent, manager.create(Agent, dto));
-      await manager.update(User, user.userId, { userRole: Role.Agent });
-      return agent;
+      if (accountRole(user) !== Role.Seeker) throw new ConflictException('An agent record must reference a seeker account.');
+      return manager.save(Agent, manager.create(Agent, dto));
     });
   }
 
@@ -111,13 +109,8 @@ export class AgentService {
   }
 
   async remove(agentId: number) {
-    const agent = await this.get(agentId);
-    await this.database.transaction(async manager => {
-      await manager.findOne(User, { where: { userId: agent.userId }, lock: { mode: 'pessimistic_write' } });
-      const result = await manager.delete(Agent, agentId);
-      if (!result.affected) throw new NotFoundException('Agent not found.');
-      await manager.update(User, agent.userId, { userRole: Role.Seeker });
-    });
+    const result = await this.agents.delete(agentId);
+    if (!result.affected) throw new NotFoundException('Agent not found.');
   }
 }
 
@@ -129,27 +122,16 @@ export class InquiryService {
     return this.inquiries.save(this.inquiries.create({ ...dto, userId: user.userId }));
   }
 
-  list(user: User, query: InquiryQueryDto) {
+  list(query: InquiryQueryDto) {
     const where: FindOptionsWhere<Inquiry> = {};
     if (query.status) where.inquiryStatus = query.status;
-    if (user.userRole === Role.Agent) where.property = { agent: { userId: user.userId } };
     return this.inquiries.find({ where, order: { inquiryId: 'ASC' }, ...pagination(query) });
   }
 
-  update(user: User, inquiryId: number, dto: InquiryPatchDto) {
+  update(inquiryId: number, dto: InquiryPatchDto) {
     return this.database.transaction(async manager => {
       const inquiry = await manager.findOne(Inquiry, { where: { inquiryId }, lock: { mode: 'pessimistic_write' } });
       if (!inquiry) throw new NotFoundException('Inquiry not found.');
-      if (user.userRole === Role.Agent) {
-        const property = await manager.findOne(Property, {
-          where: { propertyId: inquiry.propertyId }, lock: { mode: 'pessimistic_read' },
-        });
-        if (!property) throw new NotFoundException('Inquiry not found.');
-        const agent = await manager.findOne(Agent, {
-          where: { agentId: property.agentId, userId: user.userId }, lock: { mode: 'pessimistic_read' },
-        });
-        if (!agent) throw new NotFoundException('Inquiry not found.');
-      }
       inquiry.inquiryStatus = dto.inquiryStatus;
       return manager.save(Inquiry, inquiry);
     });
@@ -165,4 +147,3 @@ export class ProfileService {
     return publicUser(await this.users.findOneByOrFail({ userId: user.userId }));
   }
 }
-
