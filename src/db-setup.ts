@@ -4,7 +4,7 @@ async function main() {
   await database.initialize();
   const runner = database.createQueryRunner();
   try {
-    const tables = await runner.getTables();
+    const tables: unknown[] = await runner.query('SHOW TABLES');
     if (tables.length > 0) {
       const changes = await database.driver.createSchemaBuilder().log();
       if (changes.upQueries.length > 0) {
