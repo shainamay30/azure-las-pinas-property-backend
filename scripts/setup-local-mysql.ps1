@@ -56,7 +56,7 @@ DB_PASSWORD=$appPassword
 JWT_SECRET=$jwtSecret
 ADMIN_EMAIL=admin@example.test
 ADMIN_PASSWORD=$adminPassword
-PORT=3000
+PORT=3001
 "@ | Set-Content -LiteralPath $envFile -Encoding ASCII
 Write-Output 'Local MySQL database and ignored .env configured.'
 

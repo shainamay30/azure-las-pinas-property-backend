@@ -15,14 +15,9 @@ export const CurrentUser = createParamDecorator((_data: unknown, context: Execut
   context.switchToHttp().getRequest<{ user: User }>().user,
 );
 
-export function accountRole(user: User): Role.Admin | Role.Seeker {
-  // Existing databases may still contain Agent accounts. They have seeker access.
-  return user.userRole === Role.Admin ? Role.Admin : Role.Seeker;
-}
-
 export function publicUser(user: User) {
-  const { userId, email, fullName } = user;
-  return { userId, email, fullName, userRole: accountRole(user) };
+  const { email, fullName, userRole } = user;
+  return { email, fullName, userRole };
 }
 
 export async function passwordHash(password: string) {
@@ -87,8 +82,9 @@ export class AuthService {
   }
 
   private async issueToken(user: User) {
+    if (!user.isActive) throw new UnauthorizedException('Account is unavailable.');
     return {
-      accessToken: await this.jwt.signAsync({ sub: user.userId, role: accountRole(user) }),
+      accessToken: await this.jwt.signAsync({ sub: user.userId, role: user.userRole }),
       tokenType: 'Bearer', expiresIn: 3600, user: publicUser(user),
     };
   }
@@ -115,9 +111,9 @@ export class AccessGuard implements CanActivate {
     }
     if (!Number.isSafeInteger(payload.sub) || payload.sub < 1) throw new UnauthorizedException('Token subject is invalid.');
     const user = await this.users.findOneBy({ userId: payload.sub });
-    if (!user) throw new UnauthorizedException('Account is unavailable.');
+    if (!user?.isActive) throw new UnauthorizedException('Account is unavailable.');
     const roles = this.reflector.getAllAndOverride<Role[]>('roles', targets);
-    if (roles && !roles.includes(accountRole(user))) throw new ForbiddenException('Role cannot access this resource.');
+    if (roles && !roles.includes(user.userRole)) throw new ForbiddenException('Role cannot access this resource.');
     request.user = user;
     return true;
   }

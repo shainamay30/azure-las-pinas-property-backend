@@ -7,6 +7,7 @@ import { AccessGuard, AuthController, AuthService } from './auth';
 import { databaseOptions } from './database';
 import { User } from './entities';
 import { AdminModule } from './admin/admin.module';
+import { AgentModule } from './agent/agent.module';
 import { SeekerModule } from './seeker/seeker.module';
 
 @Module({
@@ -34,6 +35,7 @@ class AuthModule {}
     ThrottlerModule.forRoot([{ ttl: 60000, limit: 120 }]),
     AuthModule,
     AdminModule,
+    AgentModule,
     SeekerModule,
   ],
   providers: [

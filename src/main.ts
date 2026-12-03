@@ -40,7 +40,7 @@ async function bootstrap() {
   app.setGlobalPrefix('api/v1');
   app.useGlobalPipes(new ValidationPipe({ transform: true, whitelist: true, forbidNonWhitelisted: true }));
   app.useGlobalFilters(new ApiErrorFilter());
-  await app.listen(Number(process.env.PORT ?? 3000), process.env.APP_HOST ?? '127.0.0.1');
+  await app.listen(Number(process.env.PORT ?? 3001), process.env.APP_HOST ?? '127.0.0.1');
 }
 bootstrap().catch((error: Error) => { console.error(error.message); process.exitCode = 1; });
 

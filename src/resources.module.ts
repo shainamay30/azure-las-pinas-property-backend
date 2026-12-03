@@ -1,12 +1,13 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { Agent, Inquiry, Property, PropertyType, User } from './entities';
+import { entities } from './entities';
 import { AgentService, InquiryService, ProfileService, PropertyService, PropertyTypeService } from './resources.service';
+import { ViewingsService } from './viewings.service';
 
-const services = [AgentService, InquiryService, ProfileService, PropertyService, PropertyTypeService];
+const services = [AgentService, InquiryService, ProfileService, PropertyService, PropertyTypeService, ViewingsService];
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Agent, Inquiry, Property, PropertyType, User])],
+  imports: [TypeOrmModule.forFeature(entities)],
   providers: services,
   exports: services,
 })

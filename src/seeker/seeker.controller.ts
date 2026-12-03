@@ -1,9 +1,10 @@
 import { Body, Controller, Get, Param, ParseIntPipe, Patch, Post, Query } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { CurrentUser, Public, publicUser, Roles } from '../auth';
-import { InquiryDto, PageDto, ProfileDto, PropertyQueryDto } from '../dto';
+import { InquiryDto, InquiryQueryDto, PageDto, ProfileDto, PropertyQueryDto, SeekerViewingPatchDto, ViewingDto } from '../dto';
 import { Role, User } from '../entities';
 import { InquiryService, ProfileService, PropertyService, PropertyTypeService } from '../resources.service';
+import { ViewingsService } from '../viewings.service';
 
 @Controller('properties')
 export class SeekerPropertyController {
@@ -43,6 +44,26 @@ export class ProfileController {
 export class SeekerInquiryController {
   constructor(private readonly service: InquiryService) {}
 
+  @Get('me')
+  list(@CurrentUser() user: User, @Query() query: InquiryQueryDto) { return this.service.list(user, query); }
+
   @Post() @Throttle({ default: { limit: 20, ttl: 60000 } })
   create(@CurrentUser() user: User, @Body() dto: InquiryDto) { return this.service.create(user, dto); }
+}
+
+@Roles(Role.Seeker)
+@Controller('viewings')
+export class SeekerViewingController {
+  constructor(private readonly service: ViewingsService) {}
+
+  @Get('me')
+  list(@CurrentUser() user: User, @Query() query: PageDto) { return this.service.list(user, query); }
+
+  @Post()
+  create(@CurrentUser() user: User, @Body() dto: ViewingDto) { return this.service.create(user, dto); }
+
+  @Patch(':id/request')
+  requestChange(@CurrentUser() user: User, @Param('id', ParseIntPipe) id: number, @Body() dto: SeekerViewingPatchDto) {
+    return this.service.requestChange(user, id, dto);
+  }
 }

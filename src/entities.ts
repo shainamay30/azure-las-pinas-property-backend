@@ -1,8 +1,12 @@
 import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, OneToOne, PrimaryGeneratedColumn } from 'typeorm';
 
 export enum Role { Seeker = 'Seeker', Agent = 'Agent', Admin = 'Admin' }
-export enum PropertyStatus { Available = 'Available', Unavailable = 'Unavailable' }
+export enum PropertyStatus { Available = 'Available', Unavailable = 'Unavailable', Archived = 'Archived' }
 export enum InquiryStatus { Pending = 'Pending', Responded = 'Responded', Closed = 'Closed' }
+export enum ViewingStatus {
+  Pending = 'Pending', Confirmed = 'Confirmed', Completed = 'Completed', Cancelled = 'Cancelled',
+  RescheduleRequested = 'RescheduleRequested', CancellationRequested = 'CancellationRequested',
+}
 
 @Entity('users')
 export class User {
@@ -12,6 +16,7 @@ export class User {
   @Column({ type: 'varchar', length: 60, nullable: true, select: false }) passwordHash: string | null;
   @Column({ type: 'varchar', length: 255, nullable: true, unique: true, select: false }) googleSubject: string | null;
   @Column({ type: 'enum', enum: Role, default: Role.Seeker }) userRole: Role;
+  @Column({ default: true }) isActive: boolean;
 }
 
 @Entity('agents')
@@ -59,6 +64,7 @@ export class Inquiry {
   @Column() userId: number;
   @Column() propertyId: number;
   @Column({ type: 'text' }) message: string;
+  @Column({ type: 'text', nullable: true }) reply: string | null;
   @CreateDateColumn({ type: 'datetime' }) inquiryDate: Date;
   @Column({ type: 'enum', enum: InquiryStatus, default: InquiryStatus.Pending })
   inquiryStatus: InquiryStatus;
@@ -70,5 +76,21 @@ export class Inquiry {
   property: Property;
 }
 
-export const entities = [User, Agent, PropertyType, Property, Inquiry];
+@Entity('viewings')
+export class Viewing {
+  @PrimaryGeneratedColumn() viewingId: number;
+  @Column() userId: number;
+  @Column() propertyId: number;
+  @Column({ type: 'datetime' }) scheduledAt: Date;
+  @Column({ type: 'datetime', nullable: true }) requestedAt: Date | null;
+  @Column({ type: 'enum', enum: ViewingStatus, default: ViewingStatus.Pending }) status: ViewingStatus;
+  @ManyToOne(() => User, { onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'userId' })
+  user: User;
+  @ManyToOne(() => Property, { onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'propertyId' })
+  property: Property;
+}
+
+export const entities = [User, Agent, PropertyType, Property, Inquiry, Viewing];
 

@@ -30,6 +30,7 @@ CREATE TABLE `inquiries` (
   `userId` int NOT NULL,
   `propertyId` int NOT NULL,
   `message` text NOT NULL,
+  `reply` text DEFAULT NULL,
   `inquiryDate` datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
   `inquiryStatus` enum('Pending','Responded','Closed') NOT NULL DEFAULT 'Pending',
   PRIMARY KEY (`inquiryId`),
@@ -50,7 +51,7 @@ CREATE TABLE `properties` (
   `location` varchar(255) NOT NULL,
   `description` text NOT NULL,
   `imageUrl` varchar(2048) DEFAULT NULL,
-  `propertyStatus` enum('Available','Unavailable') NOT NULL,
+  `propertyStatus` enum('Available','Unavailable','Archived') NOT NULL,
   `agentId` int NOT NULL,
   PRIMARY KEY (`propertyId`),
   KEY `FK_3e26ce84675ec56ba2e81f9a8bb` (`propertyTypeId`),
@@ -77,12 +78,26 @@ CREATE TABLE `users` (
   `email` varchar(254) NOT NULL,
   `passwordHash` varchar(60) DEFAULT NULL,
   `userRole` enum('Seeker','Agent','Admin') NOT NULL DEFAULT 'Seeker',
+  `isActive` tinyint NOT NULL DEFAULT 1,
   `googleSubject` varchar(255) DEFAULT NULL,
   PRIMARY KEY (`userId`),
   UNIQUE KEY `IDX_97672ac88f789774dd47f7c8be` (`email`),
   UNIQUE KEY `IDX_93a009ec6a8776b148dec266b5` (`googleSubject`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+CREATE TABLE `viewings` (
+  `viewingId` int NOT NULL AUTO_INCREMENT,
+  `userId` int NOT NULL,
+  `propertyId` int NOT NULL,
+  `scheduledAt` datetime NOT NULL,
+  `requestedAt` datetime DEFAULT NULL,
+  `status` enum('Pending','Confirmed','Completed','Cancelled','RescheduleRequested','CancellationRequested') NOT NULL DEFAULT 'Pending',
+  PRIMARY KEY (`viewingId`),
+  KEY `FK_5530f6760b28f2e3e80119310f9` (`userId`),
+  KEY `FK_c688c12cbf853c2f9290e374b1f` (`propertyId`),
+  CONSTRAINT `FK_5530f6760b28f2e3e80119310f9` FOREIGN KEY (`userId`) REFERENCES `users` (`userId`) ON DELETE RESTRICT,
+  CONSTRAINT `FK_c688c12cbf853c2f9290e374b1f` FOREIGN KEY (`propertyId`) REFERENCES `properties` (`propertyId`) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
